@@ -133,8 +133,6 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "\nВсего ошибок: " << failed_tests << "\n";
-    return (failed_tests == 0) ? 0 : 1;
-
     std::cout << "\nНажмите Enter, чтобы закрыть окно...";
     std::cin.get();
     return (failed_tests == 0) ? 0 : 1;
