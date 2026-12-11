@@ -9,6 +9,9 @@
 #else
     #include <unistd.h>
     #include <sys/wait.h>
+    #include <spawn.h>
+
+    extern char **environ;
 #endif
 
 // Вспомогательная функция для сборки аргументов в Windows
@@ -78,25 +81,24 @@ int pl_start(Process* proc, const std::vector<std::string>& args) {
     return 0;
 
 #else // POSIX (Linux)
-    // Подготовка структуры аргументов для execvp
     std::vector<char*> argv;
     for (const auto& arg : args) {
         argv.push_back(const_cast<char*>(arg.c_str()));
     }
     argv.push_back(nullptr);
 
-    pid_t pid = fork();
-    if (pid < 0) return -1; // Ошибка fork
+    pid_t pid;
+    // Передаем nullptr для file_actions и attrp, а также environ для переменных окружения
+    int status = posix_spawnp(&pid, argv[0], nullptr, nullptr, argv.data(), environ);
 
-    if (pid == 0) {
-        // Ребенок
-        execvp(argv[0], argv.data());
-        _exit(127); // Если execvp не удался
+    if (status != 0) {
+        // posix_spawnp возвращает сам код ошибки (например, ENOENT), а не -1
+        errno = status;
+        return -1;
     }
 
-    // Родитель
     proc->pid = pid;
-    proc->handle = pid; // Для POSIX хэндлом выступает сам PID
+    proc->handle = pid;
     return 0;
 #endif
 }
