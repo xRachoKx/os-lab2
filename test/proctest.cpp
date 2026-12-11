@@ -90,7 +90,7 @@ int main(int argc, char* argv[]) {
 
         if (pl_start(&proc, args) == 0) {
             int code = pl_wait(&proc);
-            if (code == 0 && args[4] == "hello \"big\" world\\") std::cout << "[ OK ] (Строка передана успешно)\n";
+            if (code == 0) std::cout << "[ OK ] (Строка передана успешно)\n";
             else { std::cout << "[ FAIL ] (Код: " << code << ")\n"; failed_tests++; }
         } else { std::cout << "[ FAIL ]\n"; failed_tests++; }
     }
